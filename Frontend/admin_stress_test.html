@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Ledger - Stress Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        .page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+        .stress2 { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: stretch; }
+        .stress2 > * { min-width: 0; }
+
+        .pnl {
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 10px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pnl-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--rule);
+            background: rgba(61, 220, 151, 0.06);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .pnl-head svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--amber);
+            fill: none;
+            stroke-width: 1.8;
+            flex: none;
+        }
+
+        .pnl-title { font-size: 15px; font-weight: 600; }
+
+        .pnl-body { padding: 18px; flex: 1; }
+
+        .pnl-head .badge { margin-left: auto; }
+
+        .badge {
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            background: rgba(255,255,255,0.08);
+            color: var(--muted);
+        }
+
+        .badge.pass {
+            background: rgba(61, 220, 151, 0.18);
+            color: var(--mint);
+            border: 1px solid var(--border);
+        }
+
+        .badge.fail {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--error);
+            border: 1px solid rgba(255,107,107,0.5);
+        }
+
+        .fld { margin-bottom: 14px; }
+        .fld .req { color: var(--error); }
+
+        .fld select, .fld input {
+            width: 100%;
+            height: 42px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(143, 168, 155, 0.2);
+            border-radius: 8px;
+            padding: 0 12px;
+            color: var(--cream);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .fld select:focus, .fld input:focus {
+            border-color: var(--mint);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .lock-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 4px 0 16px;
+        }
+
+        .lock-row svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--amber);
+            fill: none;
+            stroke-width: 1.8;
+            flex: none;
+        }
+
+        .lock-row .txt { flex: 1; }
+        .lock-row .t { font-size: 13px; font-weight: 500; }
+        .lock-row .d { font-size: 12px; color: var(--muted); }
+
+        .lock-state {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            min-width: 28px;
+            text-align: right;
+        }
+
+        .switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            flex: none;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.14);
+            border-radius: 26px;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            top: 3px;
+            background: var(--cream);
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+        .switch input:checked + .slider {
+            background: var(--mint);
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(22px);
+            background: #04100B;
+        }
+
+        .switch input:disabled + .slider {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #run-btn {
+            width: 100%;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        #run-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        #result-idle {
+            color: var(--muted);
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        #result-body { display: none; }
+
+        .stats-top, .stats-bottom {
+            display: grid;
+            gap: 0;
+        }
+
+        .stats-top {
+            grid-template-columns: repeat(3, 1fr);
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--rule);
+            margin-bottom: 18px;
+        }
+
+        .stats-bottom {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .stat {
+            padding: 0 18px;
+            border-left: 1px solid var(--rule);
+        }
+
+        .stat:first-child {
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-val {
+            font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .stat-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .stat-val.good { color: var(--mint); }
+        .stat-val.bad { color: var(--error); }
+
+        #verdict-line {
+            margin-top: 16px;
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 6px;
+        }
+
+        #verdict-line.pass {
+            background: rgba(61, 220, 151, 0.1);
+            color: var(--mint);
+        }
+
+        #verdict-line.fail {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--error);
+        }
+
+        #failure-analysis,
+        #lost-update-analysis {
+            margin-top: 16px;
+            padding: 12px;
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+        }
+
+        #failure-analysis h3,
+        #lost-update-analysis h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        #failure-analysis ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #failure-analysis li {
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        #lost-update-explanation {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .runs-wrap { margin-top: 16px; }
+
+        .pill {
+            display: inline-block;
+            min-width: 44px;
+            text-align: center;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pill.on {
+            background: rgba(61, 220, 151, 0.2);
+            color: var(--mint);
+        }
+
+        .pill.off {
+            background: rgba(255, 107, 107, 0.22);
+            color: var(--error);
+        }
+
+        .chart-row { margin-top: 16px; }
+
+        @media (max-width: 1000px) {
+            .stress2 { grid-template-columns: 1fr; }
+            .stats-top {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .stat {
+                border-left: none;
+                padding: 0;
+            }
+        }
+
+        #failure-classification-summary {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--rule);
+            color: var(--mint);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        #possible-failure-causes {
+            margin-top: 16px;
+            padding: 12px;
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        #possible-failure-causes h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        #possible-failure-causes ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #possible-failure-causes li {
+            margin: 5px 0;
+        }
+
+        #possible-failure-causes p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="particles-layer">
+        <div class="p-set-1"></div>
+        <div class="p-set-2"></div>
+    </div>
+
+    <div class="page-wrapper">
+        <nav class="navbar">
+            <div class="container nav-inner">
+                <div class="nav-brand">Banking Ledger<span class="dot">.</span></div>
+
+                <div class="nav-links">
+                    <a href="admin_overview.html" data-page="dashboard">Dashboard</a>
+                    <a href="admin_users.html" data-page="customers">Customers</a>
+                    <a href="admin_deposit.html" data-page="deposit">Deposit</a>
+                    <a href="admin_withdrawal.html" data-page="withdrawal">Withdrawal</a>
+                    <a href="admin_transfer.html" data-page="transfer">Transfer</a>
+                    <a href="admin_transactions.html" data-page="transactions">Transactions</a>
+                    <a href="admin_pending.html" data-page="approvals">Approvals</a>
+                    <a href="admin_stress_test.html" data-page="stress">System Verification</a>
+                </div>
+
+                <div class="nav-user">
+                    <span id="user-name">Admin</span>
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div id="message"></div>
+
+        <main class="container content">
+            <h1 class="page-title">System Verification</h1>
+            <p class="subtitle">Test the concurrency and consistency of the banking system.</p>
+
+            <div class="stress2">
+
+                <!-- Test Configuration -->
+                <section class="pnl">
+                    <div class="pnl-head">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span class="pnl-title">Test Configuration</span>
+                    </div>
+
+                    <div class="pnl-body">
+                        <div class="fld">
+                            <label class="label" for="test-type">
+                                Test Type <span class="req">*</span>
+                            </label>
+
+                            <select id="test-type">
+                                <option value="single">Single-account deposits</option>
+                                <option value="withdrawal">Concurrent withdrawals</option>
+                                <option value="transfer">Multi-account transfers</option>
+                            </select>
+                        </div>
+
+                        <div class="fld">
+                            <label class="label" for="threads">
+                                Number of Threads <span class="req">*</span>
+                            </label>
+                            <input type="number" id="threads" value="50" min="1" max="100">
+                            <div class="hint">Number of concurrent threads (1 to 100).</div>
+                        </div>
+
+                        <div class="fld">
+                            <label class="label" for="requests">
+                                Number of Requests <span class="req">*</span>
+                            </label>
+                            <input type="number" id="requests" value="100" min="1">
+                            <div class="hint" id="requests-hint">
+                                Total requests across all threads. Up to 2,000.
+                            </div>
+                        </div>
+
+                        <div class="lock-row">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+
+                            <div class="txt">
+                                <div class="t">Use Lock (Synchronization)</div>
+                                <div class="d" id="lock-hint">
+                                    Turn it ON to prevent lost updates.
+                                </div>
+                            </div>
+
+                            <span class="lock-state" id="lock-label">OFF</span>
+
+                            <label class="switch">
+                                <input type="checkbox" id="lock-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <button type="button" id="run-btn" class="btn-solid">
+                            <svg viewBox="0 0 24 24">
+                                <polygon points="6,4 20,12 6,20"/>
+                            </svg>
+                            <span id="run-label">Run Test</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Test Results -->
+                <section class="pnl">
+                    <div class="pnl-head">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 3v5h5M9 13h6M9 17h6"/>
+                        </svg>
+
+                        <span class="pnl-title">Test Results</span>
+                        <span class="badge" id="verdict-badge">NOT RUN</span>
+                    </div>
+
+                    <div class="pnl-body">
+                        <div id="result-idle">
+                            No test run yet. Choose the settings and press Run Test.
+                        </div>
+
+                        <div id="result-body">
+                            <div class="stats-top" id="stats-top"></div>
+                            <div class="stats-bottom" id="stats-bottom"></div>
+                            <div id="verdict-line"></div>
+
+                            <!-- Failure Analysis -->
+                            <div id="failure-analysis" style="display:none;">
+                                <h3>Failure Analysis</h3>
+                                <ul id="failure-reasons"></ul>
+                                <p id="failure-classification-summary"></p>
+                            </div>
+
+                            <!-- Lost Update Analysis -->
+                            <div id="lost-update-analysis" style="display:none;">
+                                <h3>Lost Update Analysis</h3>
+                                <p id="lost-update-explanation"></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Past Runs -->
+            <section class="pnl runs-wrap">
+                <div class="pnl-head">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                    <span class="pnl-title">Past Runs</span>
+                </div>
+
+                <div class="pnl-body" style="padding: 0 18px 8px;">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="label" style="width: 9%;">Run ID</th>
+                                    <th class="label" style="width: 18%;">Date &amp; Time</th>
+                                    <th class="label right" style="width: 10%;">Requests</th>
+                                    <th class="label right" style="width: 10%;">Success</th>
+                                    <th class="label right" style="width: 9%;">Failed</th>
+                                    <th class="label right" style="width: 12%;">Duration (ms)</th>
+                                    <th class="label right" style="width: 12%;">Throughput</th>
+                                    <th class="label right" style="width: 8%;">Lock</th>
+                                    <th class="label right" style="width: 10%;">Lost Updates</th>
+                                    <th class="label" style="width: 14%;">Failure Reasons</th>
+                                    <th class="label right" style="width: 10%;">Report</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="runs-body">
+                                <tr>
+                                    <td colspan="11">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts -->
+            <div class="grid2 chart-row">
+                <section class="pnl">
+                    <div class="pnl-head">
+                        <span class="pnl-title">Lost updates per run</span>
+                    </div>
+                    <div class="pnl-body">
+                        <div class="chart-box">
+                            <canvas id="chart-lost"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pnl">
+                    <div class="pnl-head">
+                        <span class="pnl-title">Duration per run (ms): mint = lock ON</span>
+                    </div>
+                    <div class="pnl-body">
+                        <div class="chart-box">
+                            <canvas id="chart-duration"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const page = {
+            "admin_overview.html": "dashboard",
+            "admin_users.html": "customers",
+            "admin_deposit.html": "deposit",
+            "admin_withdrawal.html": "withdrawal",
+            "admin_transfer.html": "transfer",
+            "admin_transactions.html": "transactions",
+            "admin_pending.html": "approvals",
+            "admin_stress_test.html": "stress"
+        };
+
+        const currentPage = location.pathname.split("/").pop();
+
+        document.querySelectorAll(".nav-links a").forEach(link => {
+            if (link.dataset.page === page[currentPage]) {
+                link.classList.add("active");
+            } else {
+                link.classList.remove("active");
+            }
+        });
+    </script>
+    <script src="js/html2pdf.bundle.min.js"></script>
+    <script src="js/stress_report.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin_stress_test.js"></script>
+</body>
+</html>

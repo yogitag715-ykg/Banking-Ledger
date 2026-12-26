@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Ledger | Account Balances</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        .balance-summary {
+            margin: 25px 0 30px;
+            padding: 28px 30px;
+            background: linear-gradient(145deg, #192940, #111d30);
+            border: 1px solid rgba(54,214,160,.35);
+            border-radius: 16px;
+        }
+
+        .balance-summary span {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .balance-summary h1 {
+            color: var(--cream);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(28px, 4vw, 42px);
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .balance-summary small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+    </style>
+    
+</head>
+<body>
+<div class="particles-layer">
+    <div class="p-set-1"></div>
+    <div class="p-set-2"></div>
+</div>
+
+<div class="page-wrapper">
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <div class="nav-brand">Banking Ledger<span class="dot">.</span></div>
+
+            <div class="nav-links">
+                <a href="admin_overview.html">Dashboard</a>
+                <a href="admin_users.html">Customers</a>
+                <a href="admin_deposit.html">Deposit</a>
+                <a href="admin_withdrawal.html">Withdrawal</a>
+                <a href="admin_transfer.html">Transfer</a>
+                <a href="admin_transactions.html">Transactions</a>
+                <a href="admin_pending.html">Approvals</a>
+                <a href="admin_stress_test.html">System Verification</a>
+            </div>
+
+            <div class="nav-user">
+                <span id="user-name">Admin</span>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="message"></div>
+
+    <main class="container content">
+        <h1 class="section-title">Account Balances</h1>
+        <p class="subtitle">View customer accounts and their current available balances.</p>
+
+        <div class="balance-summary">
+            <span>Total Balance in System</span>
+            <h1 id="total-balance">₹0.00</h1>
+            <small>Combined balance across all customer accounts</small>
+        </div>
+
+        <div class="filters">
+            <div class="filter">
+                <label class="label" for="filter-status">Account Status</label>
+                <select id="filter-status">
+                    <option value="">All Accounts</option>
+                    <option value="Active">Active</option>
+                    <option value="Closure Requested">Closure Requested</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+
+            <div class="filter">
+                <label class="label" for="search">Search</label>
+                <input type="text" id="search"
+                       placeholder="Customer name or account number">
+            </div>
+
+            <span class="label" id="count"></span>
+        </div>
+
+        <hr class="h-rule">
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Account Number</th>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th class="right">Current Balance (₹)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="balances-body">
+                    <tr><td colspan="5">Loading account balances...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="pagination"></div>
+    </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/admin_balances.js"></script>
+</body>
+</html>

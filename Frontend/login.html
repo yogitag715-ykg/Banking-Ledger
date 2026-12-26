@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071710">
+    <title>Administrator Access | Banking Ledger</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #102D22;
+            --deep: #071710;
+            --mint: #75D6AE;
+            --gold: #C7A66A;
+            --ivory: #F4F0E7;
+            --muted: #A8B9AE;
+            --border: rgba(199,166,106,.28);
+            --danger: #FF8585;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--deep);
+            color: var(--ivory);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1250px;
+            min-height: 690px;
+            display: grid;
+            grid-template-columns: 1.08fr .92fr;
+            overflow: hidden;
+            border: 1px solid rgba(199,166,106,.2);
+            border-radius: 22px;
+            background: #0C2118;
+            box-shadow: 0 35px 100px rgba(0,0,0,.45);
+        }
+
+        /* LEFT: EXECUTIVE VAULT */
+
+        .visual-panel {
+            position: relative;
+            overflow: hidden;
+            padding: 55px 58px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                radial-gradient(circle at 55% 45%, rgba(54,116,82,.28), transparent 48%),
+                linear-gradient(145deg, #153B2B, #091B13 75%);
+        }
+
+        .visual-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .12;
+            background-image:
+                linear-gradient(rgba(199,166,106,.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(199,166,106,.2) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 90%);
+        }
+
+        .brand {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            letter-spacing: .3px;
+        }
+
+        .brand-name span {
+            color: var(--gold);
+        }
+
+        .brand-caption {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+
+        /* VAULT ARTWORK */
+
+        .vault-stage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 390px;
+            height: 390px;
+            transform: translate(-50%, -48%);
+            display: grid;
+            place-items: center;
+        }
+
+        .vault-halo {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(199,166,106,.2);
+            border-radius: 50%;
+            box-shadow:
+                0 0 65px rgba(117,214,174,.06),
+                inset 0 0 65px rgba(117,214,174,.04);
+        }
+
+        .vault-halo::before,
+        .vault-halo::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(199,166,106,.18);
+            border-radius: 50%;
+        }
+
+        .vault-halo::before {
+            inset: 22px;
+        }
+
+        .vault-halo::after {
+            inset: 45px;
+            border-color: rgba(117,214,174,.17);
+        }
+
+        .vault-door {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 7px solid #A88954;
+            background:
+                radial-gradient(circle at 35% 30%, #315B43, #10291D 62%, #09170F);
+            box-shadow:
+                0 0 0 9px rgba(199,166,106,.09),
+                0 0 0 18px rgba(199,166,106,.045),
+                0 25px 65px rgba(0,0,0,.5),
+                inset 0 0 25px rgba(0,0,0,.7);
+            display: grid;
+            place-items: center;
+        }
+
+        .vault-door::before {
+            content: "";
+            position: absolute;
+            inset: 13px;
+            border: 1px solid rgba(199,166,106,.7);
+            border-radius: 50%;
+        }
+
+        .vault-door::after {
+            content: "";
+            position: absolute;
+            width: 105px;
+            height: 105px;
+            border: 2px solid rgba(199,166,106,.55);
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(199,166,106,.12);
+        }
+
+        .vault-center {
+            position: relative;
+            z-index: 2;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 45px;
+        }
+
+        .vault-spoke {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            background: #183A29;
+            z-index: 3;
+        }
+
+        .spoke-one { top: 22px; }
+        .spoke-two { bottom: 22px; }
+        .spoke-three { left: 22px; }
+        .spoke-four { right: 22px; }
+
+        .orbit {
+            position: absolute;
+            inset: -30px;
+            border: 1px dashed rgba(117,214,174,.25);
+            border-radius: 50%;
+            animation: rotate 55s linear infinite;
+        }
+
+        .orbit-dot {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            top: 13%;
+            left: 50%;
+            border-radius: 50%;
+            background: var(--mint);
+            box-shadow: 0 0 14px var(--mint);
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .visual-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .visual-footer .eyebrow {
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .visual-footer h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(30px, 3.5vw, 43px);
+            line-height: 1.2;
+            font-weight: 500;
+            max-width: 440px;
+        }
+
+        .visual-footer h2 span {
+            color: var(--mint);
+        }
+
+        .visual-footer p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 15px;
+            max-width: 390px;
+        }
+
+        /* RIGHT: LOGIN */
+
+        .login-panel {
+            background: var(--ivory);
+            color: #17251D;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 65px clamp(35px, 6vw, 75px);
+        }
+
+        .login-topline {
+            color: #8B7956;
+            font-size: 10px;
+            letter-spacing: 2.6px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .login-topline::before {
+            content: "";
+            width: 26px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .login-panel h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 4vw, 43px);
+            font-weight: 600;
+            letter-spacing: -.7px;
+        }
+
+        .subtitle {
+            margin-top: 11px;
+            color: #788078;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .access-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            align-self: flex-start;
+            margin: 32px 0;
+            padding: 10px 13px;
+            border: 1px solid #D9D2C3;
+            border-radius: 5px;
+            color: #52665A;
+            font-size: 10px;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .access-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #398966;
+            box-shadow: 0 0 0 4px rgba(57,137,102,.12);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 21px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        label {
+            color: #45554B;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            height: 54px;
+            padding: 0 16px;
+            border: 1px solid #D8D8CC;
+            border-radius: 6px;
+            background: rgba(255,255,255,.65);
+            color: #17251D;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input::placeholder {
+            color: #A1A69D;
+        }
+
+        input:focus {
+            border-color: #4A8A6C;
+            box-shadow: 0 0 0 3px rgba(74,138,108,.12);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 55px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #788078;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+        }
+
+        .toggle-password:hover {
+            color: #244B37;
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 55px;
+            margin-top: 8px;
+            border: 1px solid #173C2B;
+            border-radius: 6px;
+            background: #173C2B;
+            color: #F7F3E9;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background .2s, transform .2s, box-shadow .2s;
+        }
+
+        .btn-submit:hover {
+            background: #24553D;
+            box-shadow: 0 8px 20px rgba(23,60,43,.17);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        #message {
+            display: none;
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .msg-error {
+            display: block;
+            background: #FCE9E7;
+            color: #A33D36;
+            border: 1px solid #F2C7C2;
+        }
+
+        .msg-success {
+            display: block;
+            background: #E5F3E9;
+            color: #276343;
+            border: 1px solid #C4E2CE;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            border-top: 1px solid #DDD9CE;
+            padding-top: 22px;
+            margin-top: 35px;
+            color: #858A80;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .security-icon {
+            color: #8C754A;
+            font-size: 16px;
+        }
+
+        .login-bottom {
+            margin-top: 42px;
+            color: #A1A397;
+            font-size: 10px;
+            letter-spacing: .5px;
+        }
+
+        @media (max-width: 850px) {
+            body { padding: 18px; }
+
+            .page {
+                max-width: 540px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+            }
+
+            .visual-panel {
+                min-height: 340px;
+                padding: 30px;
+            }
+
+            .vault-stage {
+                width: 250px;
+                height: 250px;
+                left: auto;
+                right: 15px;
+                top: 54%;
+                transform: translateY(-50%);
+                opacity: .65;
+            }
+
+            .vault-door {
+                width: 135px;
+                height: 135px;
+                border-width: 5px;
+            }
+
+            .vault-door::after { width: 65px; height: 65px; }
+            .vault-center { font-size: 28px; }
+            .vault-spoke { width: 8px; height: 8px; }
+            .spoke-one { top: 12px; }
+            .spoke-two { bottom: 12px; }
+            .spoke-three { left: 12px; }
+            .spoke-four { right: 12px; }
+
+            .visual-footer h2 { font-size: 28px; max-width: 270px; }
+            .visual-footer p { max-width: 260px; font-size: 11px; }
+
+            .login-panel { padding: 45px 35px; }
+            .login-bottom { margin-top: 28px; }
+        }
+
+        @media (max-width: 430px) {
+            body { padding: 0; }
+
+            .page {
+                min-height: 100vh;
+                border-radius: 0;
+                border: 0;
+            }
+
+            .visual-panel {
+                min-height: 290px;
+                padding: 25px;
+            }
+
+            .brand-name { font-size: 21px; }
+            .vault-stage { right: -45px; opacity: .4; }
+            .visual-footer h2 { font-size: 25px; }
+            .visual-footer p { max-width: 240px; }
+
+            .login-panel { padding: 40px 27px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+        <section class="visual-panel">
+            <div class="brand">
+                <div class="brand-mark">B</div>
+                <div class="brand-name">Banking Ledger<span>.</span></div>
+                <div class="brand-caption">Concurrent Banking System</div>
+            </div>
+
+            <div class="vault-stage" aria-hidden="true">
+                <div class="vault-halo"></div>
+                <div class="orbit">
+                    <div class="orbit-dot"></div>
+                </div>
+
+                <div class="vault-door">
+                    <span class="vault-spoke spoke-one"></span>
+                    <span class="vault-spoke spoke-two"></span>
+                    <span class="vault-spoke spoke-three"></span>
+                    <span class="vault-spoke spoke-four"></span>
+                    <span class="vault-center">₹</span>
+                </div>
+            </div>
+
+            <div class="visual-footer">
+                <div class="eyebrow">Secure Banking Operations</div>
+                <h2>Precision in every <span>transaction.</span></h2>
+                <p>
+                    A centralized environment for reliable banking
+                    operations, controlled access, and transaction integrity.
+                </p>
+            </div>
+        </section>
+
+        <section class="login-panel">
+            <div class="login-topline">Restricted Access Portal</div>
+
+            <h1>Welcome Back.</h1>
+            <p class="subtitle">
+                Sign in with your administrator credentials
+                to access the banking operations console.
+            </p>
+
+            <div class="access-badge">
+                <span class="access-dot"></span>
+                Authorized Administrator Only
+            </div>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="login-email">Administrator Email</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email address"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="login-password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.7" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Secure Sign In
+                </button>
+            </form>
+
+            <div id="message" role="alert" aria-live="polite"></div>
+
+            <div class="security-note">
+                <span class="security-icon">◆</span>
+                <span>
+                    This portal is restricted to authorized administrators.
+                    All access is subject to authentication and system controls.
+                </span>
+            </div>
+
+            <div class="login-bottom">
+                CONCURRENT BANKING LEDGER SYSTEM
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.querySelectorAll(".toggle-password").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById("login-password");
+                const visible = input.type === "password";
+
+                input.type = visible ? "text" : "password";
+                button.setAttribute("aria-pressed", String(visible));
+                button.setAttribute(
+                    "aria-label",
+                    visible ? "Hide password" : "Show password"
+                );
+            });
+        });
+    </script>
+
+    <script src="js/api.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

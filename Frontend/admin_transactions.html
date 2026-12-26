@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Ledger - Transactions</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 10px;
+            margin-top: 18px;
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .panel-description {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .filter-panel {
+            padding: 20px;
+        }
+
+        .filters {
+            gap: 14px;
+        }
+
+        .filter {
+            min-width: 170px;
+        }
+
+        .filter label {
+            margin-bottom: 8px;
+        }
+
+        .filter-account {
+            min-width: 210px;
+        }
+
+        .test-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            align-self: flex-end;
+            height: 42px;
+        }
+
+        /* Custom checkbox that matches the system theme */
+        #filter-tests {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px !important;
+            height: 20px !important;
+            min-width: 20px;
+            padding: 0 !important;
+            background: rgba(0, 0, 0, 0.25) !important;
+            border: 1px solid var(--mint) !important;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #filter-tests:checked {
+            background: var(--mint) !important;
+        }
+
+        #filter-tests:checked::after {
+            content: "✓";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #04100B;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .summary-card {
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 18px 20px;
+            min-width: 0;
+        }
+
+        .summary-label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 26px;
+            line-height: 1.2;
+            color: var(--cream);
+        }
+
+        .summary-value.good {
+            color: var(--mint);
+        }
+
+        .summary-value.bad {
+            color: var(--error);
+        }
+
+        .table-panel {
+            margin-top: 18px;
+        }
+
+        .table-panel .panel-head {
+            padding: 17px 20px;
+        }
+
+        .table-body {
+            padding: 0 20px 10px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .transaction-table {
+            min-width: 1050px;
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            padding: 14px 12px 14px 0;
+            border-bottom: 1px solid var(--rule);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .transaction-table th {
+            padding-top: 16px;
+            padding-bottom: 12px;
+            font-weight: normal;
+        }
+
+        .transaction-table td {
+            height: 48px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .transaction-table tbody tr:hover {
+            background: rgba(61, 220, 151, 0.035);
+        }
+
+        .transaction-table th:last-child,
+        .transaction-table td:last-child {
+            padding-right: 0;
+        }
+
+        .transaction-table .right {
+            text-align: right;
+        }
+
+        .transaction-table .reason-cell {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
+
+        .td-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            flex: 0 0 6px;
+        }
+
+        .note {
+            padding: 0 20px 17px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                padding-top: 30px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter {
+                flex: 1 1 180px;
+            }
+
+            .filter-account {
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .filter-panel {
+                padding: 16px;
+            }
+
+            .filters select,
+            .filters input:not(#filter-tests) {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .filters button {
+                flex: 1;
+            }
+
+            .summary-card {
+                padding: 15px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles-layer">
+        <div class="p-set-1"></div>
+        <div class="p-set-2"></div>
+    </div>
+
+    <div class="page-wrapper">
+        <nav class="navbar">
+            <div class="container nav-inner">
+                <div class="nav-brand">
+                    Banking Ledger<span class="dot">.</span>
+                </div>
+
+                <div class="nav-links">
+                    <a href="admin_overview.html">Dashboard</a>
+                    <a href="admin_users.html">Customers</a>
+                    <a href="admin_deposit.html">Deposit</a>
+                    <a href="admin_withdrawal.html">Withdrawal</a>
+                    <a href="admin_transfer.html">Transfer</a>
+                    <a href="admin_transactions.html" class="active">Transactions</a>
+                    <a href="admin_pending.html">Approvals</a>
+                    <a href="admin_stress_test.html">System Verification</a>
+                </div>
+
+                <div class="nav-user">
+                    <span id="user-name">Admin</span>
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div id="message"></div>
+
+        <main class="container content">
+            <h1 class="page-title">Transaction History</h1>
+            <p class="subtitle">
+                Every deposit, withdrawal and transfer across all customers, including failed attempts.
+            </p>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Filter Transactions</div>
+                        <div class="panel-description">
+                            Find transactions using status, type or account number.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-panel">
+                    <div class="filters">
+                        <div class="filter">
+                            <label class="label" for="filter-status">Status</label>
+                            <select id="filter-status">
+                                <option value="">All statuses</option>
+                                <option value="Success">Success</option>
+                                <option value="Failed">Failed</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+
+                        <div class="filter">
+                            <label class="label" for="filter-type">Type</label>
+                            <select id="filter-type">
+                                <option value="">All types</option>
+                                <option value="DEPOSIT">Deposit</option>
+                                <option value="WITHDRAW">Withdraw</option>
+                                <option value="TRANSFER">Transfer</option>
+                            </select>
+                        </div>
+
+                        <div class="filter filter-account">
+                            <label class="label" for="filter-account">Account Number</label>
+                            <input
+                                type="number"
+                                id="filter-account"
+                                placeholder="Enter account number"
+                            >
+                        </div>
+
+                        <label class="test-toggle" for="filter-tests">
+                            <input type="checkbox" id="filter-tests">
+                            Include test runs
+                        </label>
+
+                        <button type="button" id="apply-btn" class="btn-solid">
+                            Apply Filters
+                        </button>
+
+                        <button type="button" id="reset-btn" class="btn-outline">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="summary-grid">
+                <div class="summary-card">
+                    <span class="summary-label">Transactions Shown</span>
+                    <div class="summary-value" id="sum-shown">0</div>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Successful Transactions</span>
+                    <div class="summary-value good" id="sum-success">0</div>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Failed Transactions</span>
+                    <div class="summary-value bad" id="sum-failed">0</div>
+                </div>
+            </section>
+
+            <section class="panel table-panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">All Transactions</div>
+                        <div class="panel-description">
+                            Transaction records and failure reasons.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-body">
+                    <div class="table-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th class="label" style="width:15%;">Date and Time</th>
+                                    <th class="label" style="width:9%;">Reference</th>
+                                    <th class="label" style="width:10%;">Type</th>
+                                    <th class="label" style="width:9%;">From</th>
+                                    <th class="label" style="width:9%;">To</th>
+                                    <th class="label right" style="width:13%;">Amount</th>
+                                    <th class="label" style="width:13%;">Status</th>
+                                    <th class="label" style="width:22%;">Reason</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tx-body">
+                                <tr>
+                                    <td colspan="8">Loading transactions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="note">
+                    Note: Transactions are displayed in reverse chronological order. The most recent transactions appear first. 
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin_transactions.js"></script>
+</body>
+</html>

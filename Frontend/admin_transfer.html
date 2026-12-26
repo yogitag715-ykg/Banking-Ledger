@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Ledger | Fund Transfer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        /* Main layout */
+        .transfer-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .operation-card {
+            min-width: 0;
+            padding: 25px;
+        }
+
+        .operation-form {
+            display: grid;
+            gap: 22px;
+        }
+
+        .operation-field {
+            display: grid;
+            gap: 9px;
+        }
+
+        .operation-field select,
+        .operation-field input {
+            width: 100%;
+            height: 49px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--cream);
+            background: rgba(5,12,24,.65);
+            font: 14px Inter, sans-serif;
+        }
+
+        .operation-field select:focus,
+        .operation-field input:focus {
+            outline: none;
+            border-color: var(--mint);
+        }
+
+        /* Account summaries */
+        .account-details {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .account-detail-card {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(5,12,24,.4);
+        }
+
+        .account-detail-card h3 {
+            margin: 0 0 15px;
+            color: var(--mint);
+            font-size: 14px;
+        }
+
+        .account-detail-card .empty {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .detail-name {
+            margin-bottom: 12px;
+            color: var(--cream);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--rule);
+            font-size: 12px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: 0;
+        }
+
+        .detail-row span {
+            color: var(--muted);
+        }
+
+        .detail-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        /* Review panel */
+        .review-box {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid rgba(54,214,160,.3);
+            border-radius: 12px;
+            background: rgba(54,214,160,.055);
+        }
+
+        .review-box.visible {
+            display: block;
+        }
+
+        .review-box h3 {
+            margin: 0 0 15px;
+            color: var(--cream);
+            font-size: 16px;
+        }
+
+        .review-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--rule);
+            font-size: 13px;
+        }
+
+        .review-row span {
+            color: var(--muted);
+        }
+
+        .review-row strong {
+            color: var(--cream);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .review-actions button {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font: 600 13px Inter, sans-serif;
+        }
+
+        #cancel-review {
+            color: var(--cream);
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.04);
+        }
+
+        #cancel-review:hover {
+            background: rgba(255,255,255,.09);
+        }
+
+        #confirm-review {
+            color: #06130f;
+            border: 1px solid var(--mint);
+            background: var(--mint);
+        }
+
+        #confirm-review:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Messages and results */
+        .operation-message {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .operation-message.success {
+            color: var(--mint);
+            background: rgba(54,214,160,.09);
+            border: 1px solid rgba(54,214,160,.2);
+        }
+
+        .operation-message.error {
+            color: var(--error);
+            background: rgba(251,113,133,.09);
+            border: 1px solid rgba(251,113,133,.2);
+        }
+
+        .operation-result {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(5,12,24,.35);
+        }
+
+        .operation-result div {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--rule);
+            font-size: 13px;
+        }
+
+        .operation-result div span,
+        .operation-result p {
+            color: var(--muted);
+        }
+
+        .operation-result strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .operation-result p {
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        /* Completed transfer receipt */
+        .transfer-report {
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: rgba(5,12,24,.55);
+        }
+
+        .transfer-report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .transfer-report-header h3 {
+            margin: 0;
+            color: var(--cream);
+            font-size: 17px;
+        }
+
+        .transfer-status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            color: var(--mint);
+            background: rgba(54,214,160,.10);
+            border: 1px solid rgba(54,214,160,.22);
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .transfer-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .transfer-party {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: rgba(255,255,255,.025);
+        }
+
+        .transfer-party-label {
+            margin-bottom: 11px;
+            color: var(--mint);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .transfer-party-name {
+            margin-bottom: 11px;
+            color: var(--cream);
+            font-size: 15px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .transfer-party-info {
+            display: grid;
+            gap: 7px;
+        }
+
+        .transfer-party-info div {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .transfer-amount-box {
+            margin-bottom: 20px;
+            padding: 17px;
+            text-align: center;
+            border: 1px solid rgba(54,214,160,.2);
+            border-radius: 11px;
+            background: rgba(54,214,160,.06);
+        }
+
+        .transfer-amount-box span {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .transfer-amount-box strong {
+            color: var(--mint);
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .transfer-balance-section h4 {
+            margin: 0 0 11px;
+            color: var(--cream);
+            font-size: 14px;
+        }
+
+        .transfer-balance-table {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .transfer-balance-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--rule);
+            font-size: 11px;
+        }
+
+        .transfer-balance-row:last-child {
+            border-bottom: 0;
+        }
+
+        .transfer-balance-row span {
+            color: var(--muted);
+        }
+
+        .transfer-balance-row strong {
+            color: var(--cream);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .transfer-balance-row.header {
+            background: rgba(255,255,255,.035);
+        }
+
+        .transfer-balance-row.header strong {
+            color: var(--mint);
+            font-size: 10px;
+        }
+
+        .transfer-report-footer {
+            margin-top: 16px;
+            padding-top: 13px;
+            border-top: 1px solid var(--rule);
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        @media(max-width:950px) {
+            .transfer-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:600px) {
+            .transfer-parties {
+                grid-template-columns: 1fr;
+            }
+
+            .review-actions {
+                flex-direction: column;
+            }
+
+            .transfer-report {
+                padding: 15px;
+            }
+
+            .transfer-amount-box strong {
+                font-size: 22px;
+            }
+
+            .transfer-balance-row {
+                font-size: 10px;
+                padding: 10px 7px;
+            }
+        }
+    </style>
+</head>
+
+<body data-operation="transfer">
+
+<div class="particles-layer">
+    <div class="p-set-1"></div>
+    <div class="p-set-2"></div>
+</div>
+
+<div class="page-wrapper">
+
+    <nav class="navbar">
+        <div class="container nav-inner">
+
+            <div class="nav-brand">
+                Banking Ledger<span class="dot">.</span>
+            </div>
+
+            <div class="nav-links">
+                <a href="admin_overview.html" data-page="dashboard">Dashboard</a>
+                <a href="admin_users.html" data-page="customers">Customers</a>
+                <a href="admin_deposit.html" data-page="deposit">Deposit</a>
+                <a href="admin_withdrawal.html" data-page="withdrawal">Withdrawal</a>
+                <a href="admin_transfer.html" data-page="transfer">Transfer</a>
+                <a href="admin_transactions.html" data-page="transactions">Transactions</a>
+                <a href="admin_pending.html" data-page="approvals">Approvals</a>
+                <a href="admin_stress_test.html" data-page="stress">System Verification</a>
+            </div>
+
+            <div class="nav-user">
+                <span id="user-name">Admin</span>
+                <button id="logout-btn">Logout</button>
+            </div>
+
+        </div>
+    </nav>
+
+    <main class="container content">
+
+        <div class="welcome-label">Banking operations / Transfer</div>
+        <h1 class="section-title">Fund transfer</h1>
+
+        <p class="subtitle">
+            Transfer funds between active customer accounts.
+            Transfers above ₹5,00,000 require approval.
+        </p>
+
+        <div class="transfer-layout">
+
+            <section class="card operation-card">
+
+                <form id="operation-form" class="operation-form">
+
+                    <div class="operation-field">
+                        <label class="label" for="from-account">
+                            Sender account
+                        </label>
+
+                        <select id="from-account" required>
+                            <option value="">Loading accounts...</option>
+                        </select>
+                    </div>
+
+                    <div class="operation-field">
+                        <label class="label" for="to-account">
+                            Receiver account
+                        </label>
+
+                        <select id="to-account" required>
+                            <option value="">Loading accounts...</option>
+                        </select>
+                    </div>
+
+                    <div class="operation-field">
+                        <label class="label" for="amount">
+                            Transfer amount (₹)
+                        </label>
+
+                        <input
+                            id="amount"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter transfer amount"
+                            required
+                        >
+                    </div>
+
+                    <button id="submit-operation" class="btn-solid" type="submit">
+                        Review transfer
+                    </button>
+
+                </form>
+
+                <div id="review-box" class="review-box">
+
+                    <h3>Review transfer details</h3>
+
+                    <div class="review-row">
+                        <span>From</span>
+                        <strong id="review-from">—</strong>
+                    </div>
+
+                    <div class="review-row">
+                        <span>To</span>
+                        <strong id="review-to">—</strong>
+                    </div>
+
+                    <div class="review-row">
+                        <span>Transfer amount</span>
+                        <strong id="review-amount">—</strong>
+                    </div>
+
+                    <div class="review-actions">
+                        <button type="button" id="cancel-review">Cancel</button>
+                        <button type="button" id="confirm-review">Confirm transfer</button>
+                    </div>
+
+                </div>
+
+                <div id="operation-message"
+                     class="operation-message"
+                     hidden></div>
+
+                <div id="operation-result"
+                     class="operation-result"
+                     hidden></div>
+
+            </section>
+
+            <aside class="account-details">
+
+                <section class="account-detail-card">
+                    <h3>Sender account details</h3>
+
+                    <div id="from-account-summary" class="empty">
+                        Select a sender account to view its details.
+                    </div>
+                </section>
+
+                <section class="account-detail-card">
+                    <h3>Receiver account details</h3>
+
+                    <div id="to-account-summary" class="empty">
+                        Select a receiver account to view its details.
+                    </div>
+                </section>
+
+            </aside>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const page = {
+        "admin_overview.html": "dashboard",
+        "admin_users.html": "customers",
+        "admin_deposit.html": "deposit",
+        "admin_withdrawal.html": "withdrawal",
+        "admin_transfer.html": "transfer",
+        "admin_transactions.html": "transactions",
+        "admin_pending.html": "approvals",
+        "admin_stress_test.html": "stress"
+    };
+
+    const currentPage = location.pathname.split("/").pop();
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.page === page[currentPage]
+        );
+    });
+</script>
+
+<script src="js/api.js"></script>
+<script src="js/admin_operations.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+BANKING LEDGER ADMIN-CENTRIC UPDATE
+===================================
+
+Backend update:
+- Admin-only login. The login endpoint rejects non-ADMIN users.
+- Login returns an in-memory bearer token.
+- All backend routes except /auth/login require Authorization: Bearer <token>.
+- /auth/logout invalidates the token.
+- Customer-facing controller endpoints and AccountController were removed.
+- Customer/account records and AccountService transaction logic remain for administration and stress testing.
+- StressTestRun now stores failureSummary (TEXT). With spring.jpa.hibernate.ddl-auto=update, Hibernate should add this column on startup.
+- Stress tests classify exceptions and return failureReasonCounts and failureReasons.
+- The admin stress-test page shows failure reasons for the current run and stored summary for past runs.
+- The withdrawal option now calls POST /stress-test/withdrawals.
+
+Frontend update:
+- Login is administrator-only; registration and customer role selection removed.
+- Customer-facing HTML and JS pages removed.
+- Admin pages retained.
+- api.js sends the bearer token automatically.
+
+Important verification:
+1. Back up your MySQL database before running the updated backend.
+2. Confirm application.properties points to the correct database.
+3. Start the backend and check that Hibernate adds failureSummary to stress_test_run.
+4. Login using the existing ADMIN account. If no admin exists, DataSeeder creates admin@ledger.com / Admin@123.
+5. Run a withdrawal stress test and confirm insufficient-balance failures appear in Failure Analysis.
+6. Run a deposit test with locking OFF and ON.
+7. Run a multi-account transfer test and confirm totalBefore equals totalAfter.
+8. Confirm Past Runs displays stored failure summaries.
+
+Limitations:
+- Java/Maven compilation and live MySQL runtime tests could not be run in this environment because Maven and a MySQL server are unavailable.
+- Frontend JavaScript syntax was checked with Node.js; all 7 remaining JS files passed.
+- The admin bearer tokens are in-memory and are invalidated when the backend restarts. This is suitable as a project demonstration mechanism, not production-grade authentication.
+- Failure categories are inferred from exception type/message. Review the example messages and extend the classifier if the project introduces new exception messages.

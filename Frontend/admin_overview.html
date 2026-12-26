@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Ledger | Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+
+    <style>
+        /* DASHBOARD LAYOUT */
+
+        .dashboard-content {
+            padding-top: 38px;
+        }
+
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-label {
+            color: var(--mint);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .welcome-title {
+            font-size: clamp(27px, 3vw, 36px);
+            font-weight: 750;
+            letter-spacing: -1.3px;
+            margin-bottom: 9px;
+        }
+
+        .welcome-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 17px;
+            background: rgba(54,214,160,.07);
+            border: 1px solid rgba(54,214,160,.2);
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .system-status strong {
+            display: block;
+            font-size: 12px;
+            color: var(--mint);
+        }
+
+        .system-status small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 19px 21px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: linear-gradient(130deg, #17283d, #101c30);
+            text-decoration: none;
+            color: var(--cream);
+            transition: .25s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--mint);
+            background: linear-gradient(130deg, #1b3545, #13283a);
+        }
+
+        .action-icon {
+            width: 47px;
+            height: 47px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 23px;
+        }
+
+        .action-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .action-deposit { background: rgba(54,214,160,.13); color: var(--mint); }
+        .action-withdraw { background: rgba(251,113,133,.13); color: var(--error); }
+        .action-transfer { background: rgba(129,140,248,.14); color: #A5B4FC; }
+
+        .action-info strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .action-info span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .action-arrow {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 19px;
+        }
+
+        /* KPI SECTION */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+            font-weight: 650;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            min-height: 157px;
+            padding: 19px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: linear-gradient(145deg, #192940, #111d30);
+            transition: .25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(54,214,160,.35);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            right: -48px;
+            bottom: -53px;
+            background: var(--glow, rgba(54,214,160,.08));
+            filter: blur(2px);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+        }
+
+        .stat-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .stat-caption {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            font-weight: 600;
+        }
+
+        .stat-name {
+            font-size: 12px;
+            font-weight: 550;
+            color: #B9C7D8;
+            margin-bottom: 8px;
+        }
+
+        .stat-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(21px, 2vw, 27px);
+            font-weight: 600;
+            letter-spacing: -1px;
+            color: var(--cream);
+            overflow-wrap: anywhere;
+        }
+
+        #s-money {
+            font-size: clamp(16px, 1.5vw, 21px);
+        }
+
+        .stat-desc {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 9px;
+            line-height: 1.5;
+        }
+
+        .stat-green { --glow: rgba(54,214,160,.13); }
+        .stat-green .stat-icon { color: var(--mint); background: rgba(54,214,160,.13); }
+
+        .stat-gold { --glow: rgba(251,191,36,.12); }
+        .stat-gold .stat-icon { color: #FBBF24; background: rgba(251,191,36,.13); }
+
+        .stat-blue { --glow: rgba(96,165,250,.13); }
+        .stat-blue .stat-icon { color: #60A5FA; background: rgba(96,165,250,.13); }
+
+        .stat-red { --glow: rgba(251,113,133,.13); }
+        .stat-red .stat-icon { color: var(--error); background: rgba(251,113,133,.13); }
+
+        .stat-amber { --glow: rgba(251,146,60,.13); }
+        .stat-amber .stat-icon { color: #FB923C; background: rgba(251,146,60,.13); }
+
+        /* ANALYTICS */
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #17263b, #111d30);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 21px;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 255px;
+        }
+
+        /* TRANSACTIONS */
+
+        .activity-panel {
+            margin-bottom: 30px;
+        }
+
+        .activity-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .activity-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .activity-heading svg {
+            width: 21px;
+            height: 21px;
+            stroke: var(--mint);
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .view-all {
+            color: var(--mint);
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .view-all:hover {
+            text-decoration: underline;
+        }
+
+        .panel-body.table-body {
+            padding: 0 18px 14px;
+        }
+
+        .pill {
+            display: inline-block;
+            min-width: 76px;
+            text-align: center;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .p-deposit, .p-success {
+            background: rgba(54,214,160,.13);
+            color: var(--mint);
+        }
+
+        .p-withdraw, .p-failed {
+            background: rgba(251,113,133,.13);
+            color: var(--error);
+        }
+
+        .p-transfer {
+            background: rgba(129,140,248,.16);
+            color: #A5B4FC;
+        }
+
+        .p-pending {
+            background: rgba(251,191,36,.13);
+            color: #FBBF24;
+        }
+
+        .good { color: var(--mint); }
+        .bad { color: var(--error); }
+        .warn { color: #FBBF24; }
+
+        #recent-body tr:hover {
+            background: rgba(54,214,160,.045);
+        }
+
+        .dashboard-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 19px 0 0;
+            border-top: 1px solid var(--rule);
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* FAILURE MONITORING */
+
+        .failure-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .failure-row {
+            min-width: 0;
+        }
+
+        .failure-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .failure-reason {
+            color: #CBD5E1;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .failure-count {
+            color: var(--error);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .failure-track {
+            height: 7px;
+            border-radius: 10px;
+            background: rgba(148,163,184,.12);
+            overflow: hidden;
+        }
+
+        .failure-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: var(--error);
+            min-width: 4px;
+            transition: width .3s ease;
+        }
+
+        .failure-empty {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            padding: 18px 0;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1200px) {
+            .stat-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media(max-width: 850px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .welcome-section { align-items: flex-start; flex-direction: column; }
+        }
+
+        @media(max-width: 600px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-card { padding: 14px; }
+            .panel-body.table-body { padding: 0 10px 12px; }
+            .dashboard-footer { flex-direction: column; }
+        }
+
+        @media(max-width: 390px) {
+            .stat-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="particles-layer">
+    <div class="p-set-1"></div>
+    <div class="p-set-2"></div>
+</div>
+
+<div class="page-wrapper">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="navbar">
+        <div class="container nav-inner">
+
+            <div class="nav-brand">
+                Banking Ledger<span class="dot">.</span>
+            </div>
+
+            <div class="nav-links">
+                <a href="admin_overview.html" data-page="dashboard">Dashboard</a>
+                <a href="admin_users.html" data-page="customers">Customers</a>
+                <a href="admin_deposit.html" data-page="deposit">Deposit</a>
+                <a href="admin_withdrawal.html" data-page="withdrawal">Withdrawal</a>
+                <a href="admin_transfer.html" data-page="transfer">Transfer</a>
+                <a href="admin_transactions.html" data-page="transactions">Transactions</a>
+                <a href="admin_pending.html" data-page="approvals">Approvals</a>
+                <a href="admin_stress_test.html" data-page="stress">System Verification</a>
+            </div>
+
+            <div class="nav-user">
+                <span id="user-name">Admin</span>
+                <button id="logout-btn">Logout</button>
+            </div>
+
+        </div>
+    </nav>
+
+    <div id="message"></div>
+
+    <main class="container content dashboard-content">
+
+        <!-- WELCOME HEADER -->
+        <section class="welcome-section">
+            <div>
+                <div class="welcome-label">Banking operations / Overview</div>
+                <h1 class="welcome-title">Good to see you, <span id="welcome-name">Admin</span>.</h1>
+                <p class="welcome-description">
+                    Monitor your banking operations, account activity and transaction performance.
+                </p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>ADMIN CONTROL PANEL</strong>
+                    <small>Banking ledger management</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <div class="section-heading">
+            <h2>Quick operations</h2>
+            <span>Banking transactions</span>
+        </div>
+
+        <section class="quick-actions">
+
+            <a href="admin_deposit.html" class="action-card">
+                <div class="action-icon action-deposit">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14"/>
+                        <circle cx="12" cy="12" r="9"/>
+                    </svg>
+                </div>
+                <div class="action-info">
+                    <strong>New Deposit</strong>
+                    <span>Add funds to a customer account</span>
+                </div>
+                <span class="action-arrow">↗</span>
+            </a>
+
+            <a href="admin_withdrawal.html" class="action-card">
+                <div class="action-icon action-withdraw">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14"/>
+                        <circle cx="12" cy="12" r="9"/>
+                    </svg>
+                </div>
+                <div class="action-info">
+                    <strong>New Withdrawal</strong>
+                    <span>Process a customer withdrawal</span>
+                </div>
+                <span class="action-arrow">↗</span>
+            </a>
+
+            <a href="admin_transfer.html" class="action-card">
+                <div class="action-icon action-transfer">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 8h15l-4-4M20 16H5l4 4"/>
+                    </svg>
+                </div>
+                <div class="action-info">
+                    <strong>Fund Transfer</strong>
+                    <span>Move funds between accounts</span>
+                </div>
+                <span class="action-arrow">↗</span>
+            </a>
+
+        </section>
+
+        <!-- KPI CARDS -->
+        <div class="section-heading">
+            <h2>Banking overview</h2>
+            <span>Live data from the database</span>
+        </div>
+
+        <section class="stat-grid">
+
+            <div class="stat-card stat-green">
+                <div class="stat-top">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="8" r="3"/>
+                            <path d="M3 20v-1a6 6 0 0 1 12 0v1"/>
+                            <path d="M17 11a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 3 5v1"/>
+                        </svg>
+                    </div>
+                    <span class="stat-caption">Accounts</span>
+                </div>
+                <div class="stat-name">Total Accounts</div>
+                <div class="stat-num" id="s-accounts">0</div>
+                <div class="stat-desc" id="d-accounts">Customer accounts in the system.</div>
+            </div>
+
+            <div class="stat-card stat-gold">
+                <div class="stat-top">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24">
+                            <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                            <path d="M4 5v14c0 2 16 2 16 0V5M4 12c0 2 16 2 16 0"/>
+                        </svg>
+                    </div>
+                    <span class="stat-caption">Balance</span>
+                </div>
+                <div class="stat-name">Total Money in System</div>
+                <div class="stat-num" id="s-money">₹0.00</div>
+                <div class="stat-desc">Total balance across customer accounts.</div>
+            </div>
+
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 3v5h5M9 13h6M9 17h6"/>
+                        </svg>
+                    </div>
+                    <span class="stat-caption">Activity</span>
+                </div>
+                <div class="stat-name">Transactions Today</div>
+                <div class="stat-num" id="s-today">0</div>
+                <div class="stat-desc">Successful and failed transactions today.</div>
+            </div>
+
+            <div class="stat-card stat-red">
+                <div class="stat-top">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 3 2 20h20z"/>
+                            <path d="M12 9v5M12 17h.01"/>
+                        </svg>
+                    </div>
+                    <span class="stat-caption">Alerts</span>
+                </div>
+                <div class="stat-name">Failed Transactions</div>
+                <div class="stat-num bad" id="s-failed">0</div>
+                <div class="stat-desc">Failed customer transactions recorded today.</div>
+            </div>
+
+            <div class="stat-card stat-amber">
+                <div class="stat-top">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v5l3 2"/>
+                        </svg>
+                    </div>
+                    <span class="stat-caption">Action needed</span>
+                </div>
+                <div class="stat-name">Pending Approvals</div>
+                <div class="stat-num warn" id="s-pending">0</div>
+                <div class="stat-desc" id="d-pending">Items waiting for approval.</div>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <div class="section-heading">
+            <h2>Transaction analytics</h2>
+            <span>Transaction distribution</span>
+        </div>
+
+        <section class="analytics-grid">
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Transaction status</div>
+                        <div class="panel-subtitle">Success, failed and pending transactions</div>
+                    </div>
+                    <span class="stat-caption">STATUS</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-box">
+                        <canvas id="chart-status"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Transaction types</div>
+                        <div class="panel-subtitle">Distribution across banking operations</div>
+                    </div>
+                    <span class="stat-caption">TYPES</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-box">
+                        <canvas id="chart-type"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- FAILURE MONITORING -->
+        <section class="panel activity-panel">
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title">Failure Monitoring</div>
+                    <div class="panel-subtitle">
+                        Today's failed customer transactions grouped by recorded reason
+                    </div>
+                </div>
+                <span class="stat-caption">TODAY</span>
+            </div>
+
+            <div class="panel-body">
+                <div id="failure-reasons">
+                    <p class="failure-empty">
+                        Loading failure information...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECENT ACTIVITY -->
+        <section class="panel activity-panel">
+
+            <div class="panel-head activity-head">
+                <div class="activity-heading">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 3v5h5M9 13h6M9 17h6"/>
+                    </svg>
+                    <div>
+                        <div class="panel-title">Recent transactions</div>
+                        <div class="panel-subtitle">Latest recorded banking activity</div>
+                    </div>
+                </div>
+                <a href="admin_transactions.html" class="view-all">View all transactions ↗</a>
+            </div>
+
+            <div class="panel-body table-body">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:14%">Transaction ID</th>
+                                <th style="width:15%">Type</th>
+                                <th style="width:19%">From → To</th>
+                                <th class="right" style="width:17%">Amount (₹)</th>
+                                <th style="width:14%">Status</th>
+                                <th style="width:21%">Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-body">
+                            <tr><td colspan="6">Loading transactions...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>Banking Ledger Management System</span>
+            <span>Administrator Control Panel</span>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const page = {
+        "admin_overview.html": "dashboard",
+        "admin_users.html": "customers",
+        "admin_deposit.html": "deposit",
+        "admin_withdrawal.html": "withdrawal",
+        "admin_transfer.html": "transfer",
+        "admin_transactions.html": "transactions",
+        "admin_pending.html": "approvals",
+        "admin_stress_test.html": "stress"
+    };
+
+    const currentPage = location.pathname.split("/").pop();
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+        if (link.dataset.page === page[currentPage]) {
+            link.classList.add("active");
+        } else {
+            link.classList.remove("active");
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin_overview.js"></script>
+
+</body>
+</html>
